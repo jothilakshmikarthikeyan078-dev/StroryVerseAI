@@ -1,0 +1,200 @@
+{% extends "base.html" %}
+{% block title %}Writer Studio — StoryVerse{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-block:2rem;">
+  <div class="sv-section-head">
+    <div>
+      <h1>Writer Studio</h1>
+      <p style="color:var(--sv-muted); margin:0.25rem 0 0;">Craft drafts, upload cover art, add chapters, use the AI Writing Assistant, and publish only when you confirm.</p>
+    </div>
+  </div>
+
+  <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:1.5rem; align-items:start;">
+    <!-- Create / Edit Story Form -->
+    <section class="sv-panel">
+      <h2>{% if edit_story %}Edit Story{% else %}Create New Story{% endif %}</h2>
+      <form id="sv-create-story-form" data-edit-id="{{ edit_story.id if edit_story else '' }}" enctype="multipart/form-data">
+        <div class="sv-form-group">
+          <label for="st-title">Story Title</label>
+          <input id="st-title" name="title" class="sv-input" value="{{ edit_story.title if edit_story else '' }}" required>
+        </div>
+        <div class="sv-form-group">
+          <label for="st-desc">Synopsis / Description</label>
+          <textarea id="st-desc" name="description" class="sv-textarea" required>{{ edit_story.description if edit_story else '' }}</textarea>
+        </div>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(145px, 1fr)); gap:0.75rem;">
+          <div class="sv-form-group">
+            <label for="st-genre">Genre</label>
+            <select id="st-genre" name="genre_id" class="sv-select" required>
+              {% for g in genres %}
+                <option value="{{ g.id }}" {% if edit_story and edit_story.genre_id == g.id %}selected{% endif %}>{{ g.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="sv-form-group">
+            <label for="st-lang">Language</label>
+            <select id="st-lang" name="language" class="sv-select">
+              {% for lang in ['English', 'Tamil', 'Hindi', 'Malayalam', 'Spanish'] %}
+                <option value="{{ lang }}" {% if edit_story and edit_story.language == lang %}selected{% endif %}>{{ lang }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+        <div class="sv-form-group">
+          <label for="st-cover">Cover Image (optional PNG/JPG/WEBP/SVG)</label>
+          <input id="st-cover" name="cover" type="file" accept="image/*,.svg" class="sv-input">
+        </div>
+        <div style="display:flex; gap:0.65rem; flex-wrap:wrap;">
+          <button type="submit" class="btn btn-primary">{% if edit_story %}Save Changes{% else %}Save as Draft{% endif %}</button>
+          {% if edit_story %}
+            <a href="{{ url_for('pages.writer_dashboard') }}" class="btn btn-ghost">Cancel Edit</a>
+          {% endif %}
+        </div>
+      </form>
+    </section>
+
+    <!-- Add Chapter Form -->
+    <section class="sv-panel">
+      <h2>Add Chapter</h2>
+      {% if my_stories %}
+        <form id="sv-add-chapter-form">
+          <div class="sv-form-group">
+            <label for="ch-story">Select Your Story</label>
+            <select id="ch-story" name="story_id" class="sv-select" required>
+              {% for s in my_stories %}
+                <option value="{{ s.id }}">{{ s.title }} ({{ s.status }})</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="sv-form-group">
+            <label for="ch-title">Chapter Title</label>
+            <input id="ch-title" name="title" class="sv-input" placeholder="e.g. The Glass Observatory" required>
+          </div>
+          <div class="sv-form-group">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:0.5rem; flex-wrap:wrap;">
+              <label for="ch-content">Chapter Content</label>
+              <div style="display:flex; align-items:center; gap:0.45rem;">
+                <button type="button" id="sv-writer-mic-chapter" class="sv-mic-btn" aria-label="Dictate chapter text">🎤 Dictate Chapter</button>
+                <span id="sv-writer-ch-wave" class="sv-waveform" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+                <span id="sv-writer-ch-status" class="sv-voice-status"></span>
+              </div>
+            </div>
+            <textarea id="ch-content" name="content" class="sv-textarea" style="min-block-size:11rem;" placeholder="Write or dictate your chapter here..." required></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary">Add Chapter</button>
+        </form>
+      {% else %}
+        <p style="color:var(--sv-muted);">Create a draft story first, then add chapters to it.</p>
+      {% endif %}
+    </section>
+
+    <!-- AI Writing Assistant -->
+    <section class="sv-panel">
+      <h2>AI Writing Assistant</h2>
+      <p style="color:var(--sv-muted); font-size:0.9rem;">Get creative help without risking accidental publishing — all outputs stay as suggestions until you copy or save them.</p>
+      <form id="sv-ai-write-form">
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(145px, 1fr)); gap:0.75rem;">
+          <div class="sv-form-group">
+            <label for="wa-task">Assistance Mode</label>
+            <select id="wa-task" name="task" class="sv-select">
+              <option value="ideas">Creative Writing Ideas</option>
+              <option value="continue">Continue User Story</option>
+              <option value="titles">Suggest Story Titles</option>
+              <option value="description">Generate Description</option>
+              <option value="characters">Develop Characters</option>
+              <option value="dialogue">Suggest Dialogue</option>
+              <option value="grammar">Improve Grammar &amp; Readability</option>
+              <option value="outline">Organize Chapter Outline</option>
+            </select>
+          </div>
+          <div class="sv-form-group">
+            <label for="wa-genre">Story Genre</label>
+            <select id="wa-genre" name="genre" class="sv-select">
+              {% for g in genres %}
+                <option value="{{ g.name }}">{{ g.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+        <div class="sv-form-group">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:0.5rem; flex-wrap:wrap;">
+            <label for="wa-prompt">Your Premise, Voice Idea, or Draft</label>
+            <div style="display:flex; align-items:center; gap:0.45rem;">
+              <button type="button" id="sv-writer-mic-prompt" class="sv-mic-btn" aria-label="Speak story idea">🎤 Speak Idea</button>
+              <span id="sv-writer-wa-wave" class="sv-waveform" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+              <span id="sv-writer-wa-status" class="sv-voice-status"></span>
+            </div>
+          </div>
+          <textarea id="wa-prompt" name="prompt_text" class="sv-textarea" placeholder="Paste a paragraph to polish/continue, or speak a story idea..." required></textarea>
+        </div>
+        <button type="submit" class="btn btn-secondary">Generate Suggestions</button>
+      </form>
+      <div id="sv-ai-write-box" hidden style="margin-block-start:1rem;">
+        <textarea id="sv-ai-write-output" class="sv-textarea" style="min-block-size:8rem;" aria-label="Editable AI suggestion"></textarea>
+        <div id="sv-ai-write-meta" class="sv-voice-status" style="margin-block:0.4rem;"></div>
+        <div style="display:flex; flex-wrap:wrap; gap:0.5rem; margin-block-start:0.45rem;">
+          <button type="button" id="sv-ai-accept-chapter" class="btn btn-primary btn-sm">Accept into Chapter</button>
+          <button type="button" id="sv-ai-accept-desc" class="btn btn-secondary btn-sm">Use as Synopsis</button>
+          <button type="button" id="sv-ai-listen-suggestion" class="btn btn-ghost btn-sm">Listen</button>
+          <button type="button" id="sv-ai-reject-suggestion" class="btn btn-ghost btn-sm">Reject</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Manage My Stories -->
+  <section class="sv-section">
+    <h2 class="sv-section-title" style="margin-block-end:1rem;">Manage My Stories</h2>
+    {% if my_stories %}
+      <div class="table-wrap sv-panel">
+        <table class="sv-table">
+          <thead>
+            <tr>
+              <th>Title</th>
+              <th>Genre</th>
+              <th>Language</th>
+              <th>Chapters</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for s in my_stories %}
+              <tr>
+                <td><a href="{{ url_for('pages.story_detail', story_id=s.id) }}"><strong>{{ s.title }}</strong></a></td>
+                <td>{{ s.genre_name }}</td>
+                <td>{{ s.language }}</td>
+                <td>{{ s.chapter_count }}</td>
+                <td><span class="badge">{{ s.status|capitalize }}</span></td>
+                <td style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+                  <a href="{{ url_for('pages.writer_dashboard', edit=s.id) }}" class="btn btn-ghost btn-sm">Edit</a>
+                  {% if s.status != 'published' %}
+                    <button type="button" class="btn btn-primary btn-sm" data-publish-story-id="{{ s.id }}" data-story-title="{{ s.title }}">Publish</button>
+                  {% endif %}
+                  <button type="button" class="btn btn-danger btn-sm" data-delete-story-id="{{ s.id }}">Delete</button>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="sv-panel">You haven't created any stories yet.</div>
+    {% endif %}
+  </section>
+</div>
+
+<dialog id="sv-publish-confirm-dialog" class="sv-dialog">
+  <h3>Confirm Story Publication</h3>
+  <p>Are you ready to publish <strong id="sv-publish-story-title">this story</strong> publicly on StoryVerse?</p>
+  <div style="display:flex; gap:0.75rem; justify-content:flex-end; margin-block-start:1.25rem;">
+    <button type="button" class="btn btn-ghost" onclick="document.getElementById('sv-publish-confirm-dialog').close()">Keep as Draft</button>
+    <button type="button" id="sv-confirm-publish-btn" class="btn btn-primary">Yes, Publish Story</button>
+  </div>
+</dialog>
+{% endblock %}
+
+{% block scripts %}
+<script type="module" src="{{ url_for('static', filename='js/writer.js') }}"></script>
+{% endblock %}

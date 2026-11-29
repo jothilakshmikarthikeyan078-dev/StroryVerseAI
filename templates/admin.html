@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% block title %}Admin Moderation Dashboard — StoryVerse{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-block:2rem;">
+  <h1>Admin Moderation Dashboard</h1>
+  <p style="color:var(--sv-muted);">Role-protected platform oversight for users, stories, reported content, and genre categories.</p>
+
+  <div class="sv-stat-grid" style="margin-block:1.5rem 2rem;">
+    <div class="sv-stat-card">
+      <div class="sv-stat-value">{{ users|length }}</div>
+      <div>Registered Users</div>
+    </div>
+    <div class="sv-stat-card">
+      <div class="sv-stat-value">{{ stories|length }}</div>
+      <div>Total Stories</div>
+    </div>
+    <div class="sv-stat-card">
+      <div class="sv-stat-value">{{ reports|length }}</div>
+      <div>Content Reports</div>
+    </div>
+    <div class="sv-stat-card">
+      <div class="sv-stat-value">{{ genres|length }}</div>
+      <div>Genre Categories</div>
+    </div>
+  </div>
+
+  <!-- Reported Content -->
+  <section class="sv-section">
+    <h2 class="sv-section-title" style="margin-block-end:1rem;">Reported Content</h2>
+    <div class="table-wrap sv-panel">
+      <table class="sv-table">
+        <thead>
+          <tr><th>ID</th><th>Story</th><th>Reporter</th><th>Reason</th><th>Status</th><th>Actions</th></tr>
+        </thead>
+        <tbody>
+          {% for rep in reports %}
+            <tr>
+              <td>#{{ rep.id }}</td>
+              <td>{{ rep.story_title }}</td>
+              <td>{{ rep.reporter_name }}</td>
+              <td>{{ rep.reason }}</td>
+              <td><span class="badge">{{ rep.status }}</span></td>
+              <td style="display:flex; gap:0.4rem;">
+                <button type="button" class="btn btn-secondary btn-sm" data-resolve-report="{{ rep.id }}" data-action="resolved">Mark Resolved</button>
+                <button type="button" class="btn btn-ghost btn-sm" data-resolve-report="{{ rep.id }}" data-action="dismissed">Dismiss</button>
+                <button type="button" class="btn btn-danger btn-sm" data-admin-remove-story="{{ rep.story_id }}">Remove Story</button>
+              </td>
+            </tr>
+          {% else %}
+            <tr><td colspan="6" style="color:var(--sv-muted);">No reports in the queue.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Manage Categories -->
+  <section class="sv-section">
+    <h2 class="sv-section-title" style="margin-block-end:1rem;">Manage Genre Categories</h2>
+    <form id="sv-admin-category-form" class="sv-panel" style="display:flex; flex-wrap:wrap; gap:0.75rem; align-items:end; margin-block-end:1rem;">
+      <div class="sv-form-group" style="margin:0; flex:1 1 180px;">
+        <label for="cat-name">Category Name</label>
+        <input id="cat-name" name="name" class="sv-input" placeholder="e.g. Historical" required>
+      </div>
+      <div class="sv-form-group" style="margin:0; flex:1 1 160px;">
+        <label for="cat-theme">Theme Key</label>
+        <input id="cat-theme" name="theme_key" class="sv-input" placeholder="fantasy, mystery, romance..." required>
+      </div>
+      <div class="sv-form-group" style="margin:0; flex:2 1 240px;">
+        <label for="cat-desc">Description</label>
+        <input id="cat-desc" name="description" class="sv-input" placeholder="Short genre description">
+      </div>
+      <button type="submit" class="btn btn-primary">Add Category</button>
+    </form>
+  </section>
+
+  <!-- Manage Stories -->
+  <section class="sv-section">
+    <h2 class="sv-section-title" style="margin-block-end:1rem;">All Stories</h2>
+    <div class="table-wrap sv-panel">
+      <table class="sv-table">
+        <thead><tr><th>ID</th><th>Title</th><th>Author</th><th>Genre</th><th>Status</th><th>Action</th></tr></thead>
+        <tbody>
+          {% for s in stories %}
+            <tr>
+              <td>{{ s.id }}</td>
+              <td><a href="{{ url_for('pages.story_detail', story_id=s.id) }}">{{ s.title }}</a></td>
+              <td>{{ s.author_name }}</td>
+              <td>{{ s.genre_name }}</td>
+              <td>{{ s.status }}</td>
+              <td><button type="button" class="btn btn-danger btn-sm" data-admin-remove-story="{{ s.id }}">Remove</button></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- View Users -->
+  <section class="sv-section">
+    <h2 class="sv-section-title" style="margin-block-end:1rem;">Users</h2>
+    <div class="table-wrap sv-panel">
+      <table class="sv-table">
+        <thead><tr><th>ID</th><th>Username</th><th>Email</th><th>Role</th><th>Joined</th></tr></thead>
+        <tbody>
+          {% for u in users %}
+            <tr>
+              <td>{{ u.id }}</td>
+              <td>{{ u.username }}</td>
+              <td>{{ u.email }}</td>
+              <td><span class="badge">{{ u.role }}</span></td>
+              <td>{{ u.created_at }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/admin.js') }}" defer></script>
+{% endblock %}

@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+{% from "partials/story_card.html" import render_story_card %}
+
+{% block title %}StoryVerse{% endblock %}
+
+{% block content %}
+<div class="container">
+  <section class="sv-hero">
+    <div class="sv-hero-grid">
+      <div>
+        <span class="badge" style="background:rgba(255,255,255,0.16); color:#fff; border-color:rgba(255,255,255,0.28);">
+          Multi-Agent Storytelling Platform
+        </span>
+        <h1 class="sv-hero-title">
+          {% if current_user %}
+            Welcome back, {{ current_user.username }}. Step into living worlds.
+          {% else %}
+            Where every story adapts its world around you.
+          {% endif %}
+        </h1>
+        <p class="sv-hero-sub">
+          Read original serials across languages, write with an AI co-pilot that respects your creative control, and converse with a story-grounded RAG reading companion.
+        </p>
+
+        <form action="{{ url_for('pages.discover') }}" method="get" class="sv-search-bar" role="search">
+          <input type="search" name="q" placeholder="Search stories, authors, genres, or keywords..." aria-label="Search stories">
+          <button type="submit" class="btn btn-primary btn-sm">Explore</button>
+        </form>
+
+        <div style="display:flex; gap:0.75rem; flex-wrap:wrap; margin-block-start:1.25rem;">
+          <a href="{{ url_for('pages.discover') }}" class="btn btn-secondary">Browse Library</a>
+          <a href="{{ url_for('pages.writer_dashboard') if current_user else url_for('pages.auth_page') }}" class="btn btn-ghost" style="color:#fff; border-color:rgba(255,255,255,0.35);">Start Writing</a>
+        </div>
+      </div>
+
+      <div class="sv-hero-showcase">
+        {% for feat in trending_stories[:4] %}
+          <a href="{{ url_for('pages.story_detail', story_id=feat.id) }}" class="sv-hero-float-card">
+            <span class="badge" style="background:rgba(255,255,255,0.16); color:#fff;">{{ feat.genre_name }}</span>
+            <h3 class="sv-hero-float-title">{{ feat.title }}</h3>
+            <small style="opacity:0.85; font-size:var(--text-label);">by {{ feat.author_name }} • ★ {{ "%.1f"|format(feat.avg_rating|default(0)) }}</small>
+          </a>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <!-- Genre Categories -->
+  <section class="sv-section">
+    <div class="sv-section-head">
+      <h2 class="sv-section-title">Explore Story Universes</h2>
+      <a href="{{ url_for('pages.discover') }}" class="btn btn-ghost btn-sm">View All Genres</a>
+    </div>
+    <div class="genre-pills-row">
+      {% for g in genres %}
+        <a href="{{ url_for('pages.discover', genre=g.name) }}" class="genre-chip" onmouseover="window.storyVerseTheme?.applyGenreTheme('{{ g.theme_key }}')">
+          <span>{{ g.name }}</span>
+        </a>
+      {% endfor %}
+    </div>
+  </section>
+
+  {% if continue_reading %}
+  <section class="sv-section">
+    <div class="sv-section-head">
+      <h2 class="sv-section-title">Continue Reading</h2>
+    </div>
+    <div class="sv-grid-cards">
+      {% for item in continue_reading %}
+        <article class="story-card">
+          <a href="{{ url_for('pages.read_chapter', story_id=item.story_id, chapter_id=item.chapter_id) }}" class="story-card-cover-wrap">
+            <img src="{{ item.cover_image or '/static/covers/default.svg' }}" alt="{{ item.story_title }}" class="story-card-cover" loading="lazy">
+            <span class="story-card-genre-pill">{{ item.progress_percent }}% read</span>
+          </a>
+          <div class="story-card-body">
+            <h3 class="story-card-title">{{ item.story_title }}</h3>
+            <div class="story-card-author">Chapter {{ item.chapter_number }}: {{ item.chapter_title }}</div>
+          </div>
+          <div class="story-card-footer">
+            <a href="{{ url_for('pages.read_chapter', story_id=item.story_id, chapter_id=item.chapter_id) }}" class="btn btn-primary btn-sm" style="inline-size:100%;">Resume Chapter</a>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  <!-- Personalized Recommendations -->
+  <section class="sv-section">
+    <div class="sv-section-head">
+      <div>
+        <h2 class="sv-section-title">Recommended For You</h2>
+        <p style="color:var(--sv-muted); margin:0.25rem 0 0;">Curated by the Story Recommendation Agent from your genres &amp; reading history</p>
+      </div>
+    </div>
+    <div class="sv-grid-cards">
+      {% for item in recommended_stories %}
+        {{ render_story_card(item) }}
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- Trending Stories -->
+  <section class="sv-section">
+    <div class="sv-section-head">
+      <h2 class="sv-section-title">Trending Stories</h2>
+      <a href="{{ url_for('pages.discover', sort='trending') }}" class="btn btn-ghost btn-sm">See More</a>
+    </div>
+    <div class="sv-grid-cards">
+      {% for item in trending_stories %}
+        {{ render_story_card(item) }}
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- Recently Added -->
+  <section class="sv-section">
+    <div class="sv-section-head">
+      <h2 class="sv-section-title">Recently Added</h2>
+      <a href="{{ url_for('pages.discover', sort='latest') }}" class="btn btn-ghost btn-sm">Latest Releases</a>
+    </div>
+    <div class="sv-grid-cards">
+      {% for item in latest_stories %}
+        {{ render_story_card(item) }}
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- Popular Authors -->
+  <section class="sv-section">
+    <div class="sv-section-head">
+      <h2 class="sv-section-title">Popular Storytellers</h2>
+    </div>
+    <div class="sv-grid-cards">
+      {% for author in popular_authors %}
+        <a href="{{ url_for('pages.discover', author=author.username) }}" class="author-pill-card">
+          <div class="author-avatar">{{ author.username[:2]|upper }}</div>
+          <div>
+            <strong>{{ author.username }}</strong>
+            <div style="font-size:0.84rem; color:var(--sv-muted);">{{ author.story_count }} stories • {{ author.total_views }} reads</div>
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+{% endblock %}

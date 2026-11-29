@@ -1,0 +1,22 @@
+{% macro render_story_card(item) %}
+<article class="story-card">
+  <a href="{{ url_for('pages.story_detail', story_id=item.id) }}" class="story-card-cover-wrap">
+    <img src="{{ item.cover_image or '/static/covers/default.svg' }}" alt="{{ item.title }} cover" class="story-card-cover" loading="lazy">
+    <span class="story-card-genre-pill">{{ item.genre_name or 'Fiction' }}</span>
+  </a>
+  <div class="story-card-body">
+    <a href="{{ url_for('pages.story_detail', story_id=item.id) }}">
+      <h3 class="story-card-title">{{ item.title }}</h3>
+    </a>
+    <div class="story-card-author">by {{ item.author_name }} • {{ item.language }}</div>
+    <p class="story-card-desc">{{ item.description }}</p>
+    {% if item.reason %}
+      <p class="badge" style="white-space:normal; line-height:1.35; margin-block:0.25rem 0;">{{ item.reason }}</p>
+    {% endif %}
+  </div>
+  <div class="story-card-footer">
+    <span class="story-rating">★ {{ "%.1f"|format(item.avg_rating|default(0)) }}</span>
+    <span style="color:var(--sv-muted);">{{ item.chapter_count|default(0) }} ch • {{ item.views|default(0) }} reads</span>
+  </div>
+</article>
+{% endmacro %}

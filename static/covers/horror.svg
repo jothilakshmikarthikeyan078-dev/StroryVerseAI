@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-label="Horror misty manor cover illustration">
+  <defs>
+    <linearGradient id="bgH" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#09090b"/>
+      <stop offset="60%" stop-color="#270b10"/>
+      <stop offset="100%" stop-color="#111827"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#bgH)"/>
+  <circle cx="220" cy="140" r="68" fill="#dc2626" opacity="0.28"/>
+  <circle cx="220" cy="140" r="44" fill="#fca5a5" opacity="0.7"/>
+  <path d="M0 360 Q200 320 400 355 T800 340 L800 500 L0 500 Z" fill="#030712"/>
+  <rect x="440" y="210" width="130" height="160" fill="#111827"/>
+  <polygon points="430,210 505,135 580,210" fill="#1f2937"/>
+  <rect x="492" y="250" width="26" height="44" fill="#f97316" opacity="0.82"/>
+  <ellipse cx="400" cy="400" rx="390" ry="42" fill="#9ca3af" opacity="0.16"/>
+</svg>

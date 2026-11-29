@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Sign In &amp; Onboarding — StoryVerse{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-block:2.5rem; max-inline-size:960px;">
+  <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:1.5rem;">
+    <!-- Login -->
+    <section class="sv-panel">
+      <h2>Sign In</h2>
+      <p style="color:var(--sv-muted);">Access your library, bookmarks, reading history, and writer studio.</p>
+      <form action="{{ url_for('auth.login_form') }}" method="post">
+        <div class="sv-form-group">
+          <label for="login-email">Email or Username</label>
+          <input id="login-email" name="identifier" class="sv-input" required>
+        </div>
+        <div class="sv-form-group">
+          <label for="login-password">Password</label>
+          <input id="login-password" name="password" type="password" class="sv-input" required>
+        </div>
+        <button type="submit" class="btn btn-primary" style="inline-size:100%;">Sign In</button>
+      </form>
+      <div style="margin-block-start:1.1rem; font-size:0.84rem; color:var(--sv-muted);">
+        Sample accounts (after DB seed):<br>
+        Reader/Author: <code>maya@storyverse.local</code> / <code>StoryVerse123!</code><br>
+        Admin: <code>admin@storyverse.local</code> / <code>AdminVerse123!</code>
+      </div>
+    </section>
+
+    <!-- Register + Onboarding -->
+    <section class="sv-panel">
+      <h2>Create Account &amp; Personalize</h2>
+      <p style="color:var(--sv-muted);">Choose your preferred reading language and favourite genres during onboarding.</p>
+      <form action="{{ url_for('auth.register_form') }}" method="post">
+        <div class="sv-form-group">
+          <label for="reg-username">Username</label>
+          <input id="reg-username" name="username" class="sv-input" minlength="3" maxlength="50" required>
+        </div>
+        <div class="sv-form-group">
+          <label for="reg-email">Email</label>
+          <input id="reg-email" name="email" type="email" class="sv-input" required>
+        </div>
+        <div class="sv-form-group">
+          <label for="reg-password">Password (min 8 chars)</label>
+          <input id="reg-password" name="password" type="password" class="sv-input" minlength="8" required>
+        </div>
+        <div class="sv-form-group">
+          <label for="reg-lang">Preferred Reading Language</label>
+          <select id="reg-lang" name="preferred_language" class="sv-select">
+            <option value="English">English</option>
+            <option value="Tamil">Tamil</option>
+            <option value="Hindi">Hindi</option>
+            <option value="Malayalam">Malayalam</option>
+            <option value="Spanish">Spanish</option>
+          </select>
+        </div>
+        <div class="sv-form-group">
+          <label>Favourite Genres</label>
+          <div style="display:flex; flex-wrap:wrap; gap:0.5rem;">
+            {% for g in genres %}
+              <label style="display:inline-flex; align-items:center; gap:0.35rem; font-weight:500;">
+                <input type="checkbox" name="favorite_genres" value="{{ g.name }}"> {{ g.name }}
+              </label>
+            {% endfor %}
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary" style="inline-size:100%;">Join StoryVerse</button>
+      </form>
+    </section>
+  </div>
+</div>
+{% endblock %}

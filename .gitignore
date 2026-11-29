@@ -1,0 +1,19 @@
+# Secrets & local environment
+.env
+.env.local
+.env.production
+
+# Python & caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+.venv/
+venv/
+
+# Persisted runtime data & user uploads
+data/
+uploads/cover_*
+!uploads/.gitkeep
+*.faiss
+*.log

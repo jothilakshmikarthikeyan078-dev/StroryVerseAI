@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block title %}{{ story.title }} — StoryVerse{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-block:2rem;">
+  <section class="sv-panel" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:2rem; align-items:start;">
+    <div>
+      <img src="{{ story.cover_image or '/static/covers/default.svg' }}" alt="{{ story.title }} cover" style="border-radius:var(--radius-lg); inline-size:100%; aspect-ratio:16/10; object-fit:cover; box-shadow:var(--shadow-md);">
+    </div>
+    <div>
+      <div class="sv-meta-row" style="margin-block-end:0.65rem;">
+        <span class="badge">{{ story.genre_name }}</span>
+        <span class="badge">{{ story.language }}</span>
+        <span class="story-rating">★ {{ "%.1f"|format(story.avg_rating|default(0)) }} ({{ reviews|length }} reviews)</span>
+      </div>
+      <h1 class="story-detail-title">{{ story.title }}</h1>
+      <p style="color:var(--sv-muted); font-size:var(--text-meta); margin-block:0 1rem;">
+        Written by <strong style="font-weight:600; color:var(--sv-text);">{{ story.author_name }}</strong>
+        {% if story.author_bio %} — {{ story.author_bio }}{% endif %}
+      </p>
+      <p style="font-size:var(--text-body); margin-block-end:1.25rem;">{{ story.description }}</p>
+      <p style="font-size:var(--text-meta); color:var(--sv-muted);">
+        {{ chapters|length }} Chapters • {{ story.views|default(0) }} Reads • Status: {{ story.status|capitalize }}
+      </p>
+
+      <div style="display:flex; flex-wrap:wrap; gap:0.75rem; margin-block-start:1.25rem;">
+        {% if chapters %}
+          <a href="{{ url_for('pages.read_chapter', story_id=story.id, chapter_id=chapters[0].id) }}" class="btn btn-primary">Start Reading</a>
+        {% endif %}
+        <button type="button" id="sv-bookmark-btn" class="btn btn-secondary">
+          {% if is_bookmarked %}Bookmarked{% else %}Bookmark Story{% endif %}
+        </button>
+        {% if current_user and current_user.id != story.author_id %}
+          <button type="button" id="sv-follow-author-btn" data-author-id="{{ story.author_id }}" class="btn btn-ghost">
+            {% if is_following %}Following Author{% else %}Follow Author{% endif %}
+          </button>
+        {% endif %}
+        <button type="button" id="sv-analyze-story-btn" class="btn btn-ghost">AI Story Analysis</button>
+        {% if current_user %}
+          <button type="button" id="sv-open-report-btn" class="btn btn-ghost btn-sm">Report</button>
+        {% endif %}
+      </div>
+
+      <div id="sv-story-analysis-box" class="sv-panel" hidden style="margin-block-start:1.25rem; background:var(--sv-surface-2);"></div>
+    </div>
+  </section>
+
+  <!-- Chapters List -->
+  <section class="sv-section">
+    <h2 class="sv-section-title" style="margin-block-end:1rem;">Chapters ({{ chapters|length }})</h2>
+    {% if chapters %}
+      <div style="display:grid; gap:0.75rem;">
+        {% for ch in chapters %}
+          <a href="{{ url_for('pages.read_chapter', story_id=story.id, chapter_id=ch.id) }}" class="sv-panel" style="display:flex; justify-content:space-between; align-items:center; padding:1rem 1.25rem;">
+            <div>
+              <strong>Chapter {{ ch.chapter_number }}: {{ ch.title }}</strong>
+              <div style="font-size:0.84rem; color:var(--sv-muted);">{{ ch.word_count }} words</div>
+            </div>
+            <span class="btn btn-secondary btn-sm">Read →</span>
+          </a>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="sv-panel">No chapters have been added yet.</div>
+    {% endif %}
+  </section>
+
+  <!-- Reviews -->
+  <section class="sv-section">
+    <h2 class="sv-section-title" style="margin-block-end:1rem;">Reader Reviews</h2>
+    {% if current_user %}
+      <form id="sv-review-form" class="sv-panel" style="margin-block-end:1.25rem;">
+        <div style="display:flex; gap:1rem; flex-wrap:wrap; align-items:end;">
+          <div class="sv-form-group" style="margin:0; min-inline-size:150px;">
+            <label for="rev-rating">Rating</label>
+            <select id="rev-rating" name="rating" class="sv-select">
+              <option value="5">★★★★★ (5)</option>
+              <option value="4">★★★★☆ (4)</option>
+              <option value="3">★★★☆☆ (3)</option>
+              <option value="2">★★☆☆☆ (2)</option>
+              <option value="1">★☆☆☆☆ (1)</option>
+            </select>
+          </div>
+          <div class="sv-form-group" style="margin:0; flex:1 1 280px;">
+            <label for="rev-comment">Your Review</label>
+            <input id="rev-comment" name="comment" class="sv-input" placeholder="Share your thoughts about the story..." required>
+          </div>
+          <button type="submit" class="btn btn-primary">Post Review</button>
+        </div>
+      </form>
+    {% endif %}
+
+    <div style="display:grid; gap:0.85rem;">
+      {% for rev in reviews %}
+        <article class="sv-panel">
+          <div style="display:flex; justify-content:space-between; margin-block-end:0.35rem;">
+            <strong>{{ rev.username }}</strong>
+            <span class="story-rating">★ {{ rev.rating }}/5</span>
+          </div>
+          <p style="margin:0;">{{ rev.comment }}</p>
+        </article>
+      {% else %}
+        <div class="sv-panel" style="color:var(--sv-muted);">No reviews yet. Be the first reader to share a review!</div>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+
+<dialog id="sv-report-dialog" class="sv-dialog">
+  <h3>Report Story</h3>
+  <p style="color:var(--sv-muted);">Explain why this story should be reviewed by moderators.</p>
+  <form id="sv-report-form">
+    <div class="sv-form-group">
+      <label for="rep-reason">Reason</label>
+      <textarea id="rep-reason" name="reason" class="sv-textarea" required></textarea>
+    </div>
+    <div style="display:flex; gap:0.75rem; justify-content:flex-end;">
+      <button type="button" class="btn btn-ghost" onclick="document.getElementById('sv-report-dialog').close()">Cancel</button>
+      <button type="submit" class="btn btn-danger">Submit Report</button>
+    </div>
+  </form>
+</dialog>
+{% endblock %}

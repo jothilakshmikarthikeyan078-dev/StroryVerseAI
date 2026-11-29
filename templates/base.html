@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>{% block title %}StoryVerse{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/themes.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+  <link rel="stylesheet" href="/frontend/components.css">
+</head>
+<body
+  data-story-id="{{ story.id if story is defined and story else '' }}"
+  data-chapter-id="{{ chapter.id if chapter is defined and chapter else '' }}"
+  data-story-genre="{{ (story.genre_theme_key or story.genre_name or 'default')|lower if story is defined and story else 'default' }}"
+>
+  <div class="sv-galaxy-bg" aria-hidden="true">
+    <div class="sv-nebula-layer"></div>
+    <div class="sv-nebula-layer sv-nebula-layer--secondary"></div>
+    <canvas id="sv-particle-canvas" class="sv-canvas"></canvas>
+    <div class="genre-fog-layer"></div>
+  </div>
+
+  <div class="sv-app-shell">
+    <header class="sv-header">
+      <nav class="container sv-nav" aria-label="Main navigation">
+        <a href="{{ url_for('pages.home') }}" class="sv-brand">
+          <span class="sv-brand-mark" aria-hidden="true">✦</span>
+          <span>StoryVerse</span>
+        </a>
+
+        <div class="sv-nav-links">
+          <a href="{{ url_for('pages.home') }}" class="sv-nav-link {% if request.endpoint == 'pages.home' %}active{% endif %}">Home</a>
+          <a href="{{ url_for('pages.discover') }}" class="sv-nav-link {% if request.endpoint == 'pages.discover' %}active{% endif %}">Discover</a>
+          {% if current_user %}
+            <a href="{{ url_for('pages.writer_dashboard') }}" class="sv-nav-link {% if request.endpoint == 'pages.writer_dashboard' %}active{% endif %}">Writer Studio</a>
+            <a href="{{ url_for('pages.profile') }}" class="sv-nav-link {% if request.endpoint == 'pages.profile' %}active{% endif %}">Library &amp; Profile</a>
+            {% if current_user.role == 'admin' %}
+              <a href="{{ url_for('pages.admin_dashboard') }}" class="sv-nav-link {% if request.endpoint == 'pages.admin_dashboard' %}active{% endif %}">Admin</a>
+            {% endif %}
+          {% endif %}
+        </div>
+
+        <div class="sv-nav-actions">
+          <span class="badge {% if not ai_live %}badge-demo{% endif %}" title="AI connection status">
+            {% if ai_live %}Gemini AI Live{% else %}AI Demo Mode{% endif %}
+          </span>
+          <label class="sr-only" for="sv-genre-preview-select">Theme mood</label>
+          <select id="sv-genre-preview-select" class="sv-select" style="inline-size:auto; padding:0.35rem 0.7rem;" aria-label="Preview genre atmosphere">
+            <option value="default">Cosmic Theme</option>
+            <option value="fantasy">Fantasy</option>
+            <option value="romance">Romance</option>
+            <option value="horror">Horror</option>
+            <option value="adventure">Adventure</option>
+            <option value="mystery">Mystery</option>
+            <option value="sci-fi">Sci-Fi</option>
+          </select>
+          <button type="button" id="sv-voice-global-toggle" class="btn btn-ghost btn-sm" aria-pressed="false" title="Toggle spoken AI replies">Voice: Off</button>
+          <button type="button" id="sv-color-mode-btn" class="btn btn-ghost btn-sm">Light Mode</button>
+          {% if current_user %}
+            <a href="{{ url_for('pages.profile') }}" class="btn btn-secondary btn-sm">{{ current_user.username }}</a>
+            <form action="{{ url_for('auth.logout_form') }}" method="post" style="display:inline;">
+              <button type="submit" class="btn btn-ghost btn-sm">Logout</button>
+            </form>
+          {% else %}
+            <a href="{{ url_for('pages.auth_page') }}" class="btn btn-primary btn-sm">Sign In / Join</a>
+          {% endif %}
+        </div>
+      </nav>
+    </header>
+
+    <main>
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="container" style="margin-block-start:1rem;">
+            {% for cat, msg in messages %}
+              <div class="sv-panel" role="alert" style="margin-block-end:0.65rem; border-color:var(--genre-primary);">
+                <strong>{{ cat|capitalize }}:</strong> {{ msg }}
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      {% block content %}{% endblock %}
+    </main>
+
+    <footer class="sv-footer">
+      <div class="container" style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:1rem;">
+        <div>
+          <strong>StoryVerse</strong> — Intelligent storytelling platform with multi-agent orchestration, RAG reading companion, and adaptive genre atmospheres.
+        </div>
+        <div>
+          Active Atmosphere: <strong id="sv-active-theme-label">StoryVerse Cosmic</strong>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Floating AI Companion Button & Chat Panel -->
+  <button type="button" id="sv-ai-fab" class="ai-fab" aria-label="Open StoryVerse Assistant" aria-expanded="false" aria-controls="sv-ai-panel">
+    <span aria-hidden="true" style="font-size:1.45rem;">✨</span>
+  </button>
+
+  <section id="sv-ai-panel" class="ai-chat-panel" hidden aria-label="StoryVerse Assistant">
+    <header class="ai-chat-header">
+      <div>
+        <strong style="display:block;">StoryVerse Companion</strong>
+        <small style="opacity:0.9;">{% if ai_live %}Gemini Multi-Agent Orchestrator{% else %}Demo Mode (DB &amp; Local RAG Grounded){% endif %}</small>
+      </div>
+      <div style="display:flex; align-items:center; gap:0.45rem;">
+        <span id="sv-companion-waveform" class="sv-waveform" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+        <span id="sv-companion-voice-status" style="font-size:0.75rem; opacity:0.9;">Idle</span>
+        <button type="button" id="sv-ai-close" class="btn btn-sm" style="background:rgba(255,255,255,0.2); color:#fff;" aria-label="Close AI chat">✕</button>
+      </div>
+    </header>
+
+    <div id="sv-ai-messages" class="ai-chat-messages">
+      <div class="ai-msg ai-msg-bot">
+        Welcome to StoryVerse! Ask by typing or using your microphone to get RAG-grounded story answers, summaries, recommendations, or Tamil explanations.
+      </div>
+    </div>
+
+    <div id="sv-ai-voice-notice" hidden style="padding:0.4rem 1rem; font-size:0.8rem; color:var(--sv-muted); border-block-start:1px solid var(--sv-border);"></div>
+
+    <div class="ai-suggestions" aria-label="Suggested questions">
+      <button type="button" class="ai-suggestion-chip" data-prompt="Recommend a fantasy story.">Recommend a fantasy story.</button>
+      <button type="button" class="ai-suggestion-chip" data-prompt="Summarize this chapter.">Summarize this chapter.</button>
+      <button type="button" class="ai-suggestion-chip" data-prompt="Explain this character.">Explain this character.</button>
+      <button type="button" class="ai-suggestion-chip" data-prompt="Suggest similar stories.">Suggest similar stories.</button>
+      <button type="button" class="ai-suggestion-chip" data-prompt="Explain this paragraph in Tamil.">Explain this paragraph in Tamil.</button>
+    </div>
+
+    <form id="sv-ai-form" class="ai-chat-input-row">
+      <button type="button" id="sv-ai-mic-btn" class="sv-mic-btn" aria-label="Speak your question" title="Speak question (Speech-to-Text)">🎤</button>
+      <input id="sv-ai-input" class="sv-input" type="text" placeholder="Ask StoryVerse anything..." autocomplete="off" required>
+      <button type="submit" class="btn btn-primary btn-sm">Send</button>
+    </form>
+  </section>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
+  <script type="module" src="{{ url_for('static', filename='js/app.js') }}"></script>
+  <script type="module" src="{{ url_for('static', filename='js/chat.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

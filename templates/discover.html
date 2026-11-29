@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% from "partials/story_card.html" import render_story_card %}
+
+{% block title %}Discover Stories — StoryVerse{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-block:2rem;">
+  <div class="sv-section-head">
+    <div>
+      <h1>Discover Stories</h1>
+      <p style="color:var(--sv-muted); margin-block:0.35rem 0;">Search by title, author, genre, language, or keywords.</p>
+    </div>
+  </div>
+
+  <form action="{{ url_for('pages.discover') }}" method="get" class="sv-panel" style="margin-block-end:2rem;">
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:0.85rem; align-items:end;">
+      <div class="sv-form-group" style="margin:0;">
+        <label for="disc-q">Title or Keywords</label>
+        <input id="disc-q" name="q" class="sv-input" value="{{ filters.q }}" placeholder="e.g. starlight, detective, clockwork">
+      </div>
+      <div class="sv-form-group" style="margin:0;">
+        <label for="disc-author">Author</label>
+        <input id="disc-author" name="author" class="sv-input" value="{{ filters.author }}" placeholder="Author username">
+      </div>
+      <div class="sv-form-group" style="margin:0;">
+        <label for="disc-genre">Genre</label>
+        <select id="disc-genre" name="genre" class="sv-select">
+          <option value="">All Genres</option>
+          {% for g in genres %}
+            <option value="{{ g.name }}" {% if filters.genre == g.name %}selected{% endif %}>{{ g.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="sv-form-group" style="margin:0;">
+        <label for="disc-lang">Language</label>
+        <select id="disc-lang" name="language" class="sv-select">
+          <option value="">All Languages</option>
+          {% for lang in ['English', 'Tamil', 'Hindi', 'Malayalam', 'Spanish'] %}
+            <option value="{{ lang }}" {% if filters.language == lang %}selected{% endif %}>{{ lang }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="sv-form-group" style="margin:0;">
+        <label for="disc-sort">Sort</label>
+        <select id="disc-sort" name="sort" class="sv-select">
+          <option value="trending" {% if filters.sort == 'trending' %}selected{% endif %}>Trending</option>
+          <option value="latest" {% if filters.sort == 'latest' %}selected{% endif %}>Latest</option>
+          <option value="rating" {% if filters.sort == 'rating' %}selected{% endif %}>Top Rated</option>
+          <option value="recommended" {% if filters.sort == 'recommended' %}selected{% endif %}>Recommended for Me</option>
+        </select>
+      </div>
+      <button type="submit" class="btn btn-primary">Apply Filters</button>
+    </div>
+  </form>
+
+  {% if stories %}
+    <div class="sv-grid-cards">
+      {% for item in stories %}
+        {{ render_story_card(item) }}
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="sv-panel">
+      <h3>No matching stories found</h3>
+      <p style="color:var(--sv-muted);">Try broadening your keywords or resetting genre/language filters.</p>
+      <a href="{{ url_for('pages.discover') }}" class="btn btn-secondary">Reset Filters</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

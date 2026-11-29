@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-label="Romance twilight garden cover illustration">
+  <defs>
+    <linearGradient id="bgR" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#4c0519"/>
+      <stop offset="52%" stop-color="#be185d"/>
+      <stop offset="100%" stop-color="#fb7185"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#bgR)"/>
+  <circle cx="400" cy="220" r="150" fill="#fde68a" opacity="0.22"/>
+  <circle cx="400" cy="220" r="95" fill="#fecdd3" opacity="0.4"/>
+  <path d="M0 370 Q240 295 450 360 T800 330 L800 500 L0 500 Z" fill="#3b0724" opacity="0.72"/>
+  <path d="M210 140 C225 115, 255 125, 240 155 C225 175, 200 165, 210 140 Z" fill="#fbcfe8" opacity="0.8"/>
+  <path d="M560 110 C575 85, 605 95, 590 125 C575 145, 550 135, 560 110 Z" fill="#fde68a" opacity="0.75"/>
+  <path d="M620 230 C635 205, 665 215, 650 245 C635 265, 610 255, 620 230 Z" fill="#fbcfe8" opacity="0.85"/>
+</svg>

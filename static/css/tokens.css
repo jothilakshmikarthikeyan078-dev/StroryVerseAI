@@ -1,0 +1,191 @@
+/* StoryVerse AI — Natural Typography & Cosmic Design Tokens */
+:root {
+  color-scheme: dark light;
+
+  --in-oklab: ;
+  --in-oklch: ;
+
+  /* Default Cosmic Dark Palette (deep navy, midnight purple, subtle slate blue) */
+  --sv-bg-dark: #070b18;
+  --sv-bg-light: #f4f5fa;
+  --sv-surface-dark: rgba(16, 22, 46, 0.72);
+  --sv-surface-light: rgba(255, 255, 255, 0.86);
+  --sv-surface-2-dark: rgba(25, 33, 66, 0.76);
+  --sv-surface-2-light: rgba(238, 240, 250, 0.88);
+  --sv-text-dark: #edf1ff;
+  --sv-text-light: #1a1d2e;
+  --sv-muted-dark: #a6b1d4;
+  --sv-muted-light: #555c78;
+  --sv-border-dark: rgba(165, 182, 245, 0.16);
+  --sv-border-light: rgba(30, 38, 82, 0.12);
+
+  --sv-bg: var(--sv-bg-dark);
+  --sv-surface: var(--sv-surface-dark);
+  --sv-surface-2: var(--sv-surface-2-dark);
+  --sv-text: var(--sv-text-dark);
+  --sv-muted: var(--sv-muted-dark);
+  --sv-border: var(--sv-border-dark);
+
+  /* Active genre theme tokens (refined, balanced tones — no harsh neon) */
+  --genre-primary: #7c6cf0;
+  --genre-secondary: #5b8def;
+  --genre-accent: #eab364;
+  --genre-glow: rgba(108, 99, 240, 0.24);
+  --genre-hero-bg: linear-gradient(135deg, rgba(16, 21, 52, 0.92) 0%, rgba(36, 25, 74, 0.88) 54%, rgba(16, 36, 74, 0.9) 100%);
+  --genre-card-tint: rgba(124, 108, 240, 0.14);
+  --genre-particle-color: #dbe4ff;
+
+  /* Editorial Typography System */
+  --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-serif: "Lora", Georgia, Cambria, serif;
+  --font-mono: ui-monospace, "Cascadia Code", "Consolas", monospace;
+
+  --text-main-heading: clamp(2rem, 1.75rem + 0.9vw, 2.5rem); /* 32px - 40px */
+  --text-section-heading: clamp(1.375rem, 1.25rem + 0.45vw, 1.625rem); /* 22px - 26px */
+  --text-story-title: 1.25rem; /* 20px */
+  --text-story-title-lg: clamp(1.5rem, 1.35rem + 0.6vw, 1.875rem); /* 24px - 30px */
+  --text-body: 1rem; /* 16px */
+  --text-body-sm: 0.9375rem; /* 15px */
+  --text-nav: 0.9375rem; /* 15px */
+  --text-meta: 0.875rem; /* 14px */
+  --text-label: 0.8125rem; /* 13px */
+
+  /* Spacing & radii */
+  --radius-sm: 0.55rem;
+  --radius-md: 0.9rem;
+  --radius-lg: 1.25rem;
+  --radius-xl: 1.75rem;
+
+  /* Soft layered depth */
+  --shadow-sm: 0 4px 16px rgba(4, 7, 20, 0.18);
+  --shadow-md: 0 12px 32px rgba(4, 7, 20, 0.28);
+  --shadow-lg: 0 22px 52px rgba(4, 7, 20, 0.36);
+
+  /* Scrollbar & native UI */
+  --scrollbar-thumb: rgba(140, 154, 224, 0.4);
+  --scrollbar-track: transparent;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  accent-color: var(--genre-primary);
+}
+
+@supports (background: linear-gradient(in oklab, white, black)) {
+  :root {
+    --in-oklab: in oklab;
+    --in-oklch: in oklch;
+  }
+}
+
+:root[data-color-mode="light"] {
+  color-scheme: light;
+  --sv-bg: var(--sv-bg-light);
+  --sv-surface: var(--sv-surface-light);
+  --sv-surface-2: var(--sv-surface-2-light);
+  --sv-text: var(--sv-text-light);
+  --sv-muted: var(--sv-muted-light);
+  --sv-border: var(--sv-border-light);
+  --shadow-sm: 0 4px 14px rgba(18, 24, 58, 0.06);
+  --shadow-md: 0 12px 28px rgba(18, 24, 58, 0.1);
+  --shadow-lg: 0 20px 44px rgba(18, 24, 58, 0.14);
+}
+
+:root[data-color-mode="dark"] {
+  color-scheme: dark;
+  --sv-bg: var(--sv-bg-dark);
+  --sv-surface: var(--sv-surface-dark);
+  --sv-surface-2: var(--sv-surface-2-dark);
+  --sv-text: var(--sv-text-dark);
+  --sv-muted: var(--sv-muted-dark);
+  --sv-border: var(--sv-border-dark);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+}
+
+@view-transition {
+  navigation: auto;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  font-weight: 400;
+  background-color: var(--sv-bg);
+  color: var(--sv-text);
+  line-height: 1.65;
+  letter-spacing: 0;
+  min-block-size: 100dvh;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  transition: background-color 0.35s ease, color 0.35s ease;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.25;
+  text-wrap: balance;
+  margin-block: 0;
+}
+
+h1 {
+  font-size: var(--text-main-heading);
+  font-weight: 600;
+}
+
+h2 {
+  font-size: var(--text-section-heading);
+  font-weight: 600;
+}
+
+h3 {
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+img, svg, canvas {
+  display: block;
+  max-inline-size: 100%;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button, input, select, textarea {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--genre-primary);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

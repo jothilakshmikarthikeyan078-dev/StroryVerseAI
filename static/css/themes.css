@@ -1,0 +1,215 @@
+/* StoryVerse AI — Continuous Galaxy Backdrop & Adaptive Genre Themes */
+
+.sv-galaxy-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 85% 65% at 15% 12%, rgba(34, 28, 78, 0.85), transparent 65%),
+    radial-gradient(ellipse 75% 60% at 85% 18%, rgba(19, 44, 92, 0.78), transparent 65%),
+    radial-gradient(ellipse 90% 70% at 50% 95%, rgba(28, 19, 64, 0.85), transparent 70%),
+    linear-gradient(170deg, #060914 0%, #0b1126 48%, #100e29 100%);
+  transition: opacity 0.4s ease;
+}
+
+:root[data-color-mode="light"] .sv-galaxy-bg {
+  opacity: 0.2;
+}
+
+.sv-nebula-layer {
+  position: absolute;
+  inset: -18%;
+  will-change: transform;
+  background:
+    radial-gradient(circle at 24% 28%, rgba(108, 92, 231, 0.24) 0%, transparent 44%),
+    radial-gradient(circle at 74% 24%, rgba(56, 128, 235, 0.2) 0%, transparent 42%),
+    radial-gradient(circle at 52% 76%, rgba(139, 92, 246, 0.16) 0%, transparent 48%);
+  animation: svNebulaDriftPrimary 42s ease-in-out infinite alternate;
+}
+
+.sv-nebula-layer--secondary {
+  background:
+    radial-gradient(circle at 68% 65%, rgba(79, 70, 229, 0.18) 0%, transparent 45%),
+    radial-gradient(circle at 22% 78%, rgba(37, 99, 235, 0.16) 0%, transparent 42%);
+  animation: svNebulaDriftSecondary 56s ease-in-out infinite alternate;
+}
+
+@keyframes svNebulaDriftPrimary {
+  0% {
+    transform: translate3d(-2%, -1.5%, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(2.5%, 1.5%, 0) scale(1.04);
+  }
+  100% {
+    transform: translate3d(-1%, 2.5%, 0) scale(1.02);
+  }
+}
+
+@keyframes svNebulaDriftSecondary {
+  0% {
+    transform: translate3d(2%, 2%, 0) scale(1.03);
+  }
+  50% {
+    transform: translate3d(-2.5%, -1%, 0) scale(1);
+  }
+  100% {
+    transform: translate3d(1.5%, -2%, 0) scale(1.05);
+  }
+}
+
+/* Genre theme accents (deep, refined cosmic palette) */
+[data-genre-theme="default"],
+[data-genre-theme="cosmic"] {
+  --genre-primary: #7c6cf0;
+  --genre-secondary: #5b8def;
+  --genre-accent: #eab364;
+  --genre-glow: rgba(124, 108, 240, 0.26);
+  --genre-hero-bg: linear-gradient(135deg, rgba(17, 23, 56, 0.9) 0%, rgba(40, 27, 82, 0.86) 52%, rgba(16, 40, 79, 0.88) 100%);
+  --genre-card-tint: rgba(124, 108, 240, 0.14);
+  --genre-particle-color: #dbe4ff;
+  --genre-atmosphere: radial-gradient(circle at 20% 20%, rgba(124, 108, 240, 0.18), transparent 55%),
+                      radial-gradient(circle at 80% 30%, rgba(91, 141, 239, 0.14), transparent 50%);
+}
+
+[data-genre-theme="fantasy"] {
+  --genre-primary: #8b74f5;
+  --genre-secondary: #4da6e8;
+  --genre-accent: #f3c86b;
+  --genre-glow: rgba(139, 116, 245, 0.28);
+  --genre-hero-bg: linear-gradient(135deg, rgba(19, 17, 56, 0.92) 0%, rgba(56, 30, 105, 0.88) 50%, rgba(18, 49, 92, 0.9) 100%);
+  --genre-card-tint: rgba(139, 116, 245, 0.14);
+  --genre-particle-color: #fef0c7;
+  --genre-atmosphere: radial-gradient(circle at 18% 22%, rgba(139, 116, 245, 0.2), transparent 52%),
+                      radial-gradient(circle at 82% 18%, rgba(77, 166, 232, 0.16), transparent 50%);
+}
+
+[data-genre-theme="romance"] {
+  --genre-primary: #d95f8d;
+  --genre-secondary: #e5877e;
+  --genre-accent: #f2a8c2;
+  --genre-glow: rgba(217, 95, 141, 0.24);
+  --genre-hero-bg: linear-gradient(135deg, rgba(44, 16, 42, 0.92) 0%, rgba(84, 28, 62, 0.88) 52%, rgba(46, 25, 68, 0.9) 100%);
+  --genre-card-tint: rgba(217, 95, 141, 0.14);
+  --genre-particle-color: #fbd5e5;
+  --genre-atmosphere: radial-gradient(circle at 22% 24%, rgba(217, 95, 141, 0.18), transparent 54%),
+                      radial-gradient(circle at 82% 72%, rgba(229, 135, 126, 0.14), transparent 52%);
+}
+
+[data-genre-theme="horror"] {
+  --genre-primary: #c94a4a;
+  --genre-secondary: #6d2633;
+  --genre-accent: #d98245;
+  --genre-glow: rgba(201, 74, 74, 0.25);
+  --genre-hero-bg: linear-gradient(135deg, rgba(10, 11, 20, 0.94) 0%, rgba(36, 15, 24, 0.92) 55%, rgba(18, 22, 38, 0.94) 100%);
+  --genre-card-tint: rgba(201, 74, 74, 0.13);
+  --genre-particle-color: #cbd5e1;
+  --genre-atmosphere: radial-gradient(circle at 50% 15%, rgba(185, 58, 58, 0.15), transparent 55%),
+                      radial-gradient(circle at 50% 90%, rgba(9, 12, 24, 0.55), transparent 60%);
+}
+
+[data-genre-theme="adventure"] {
+  --genre-primary: #2ca57e;
+  --genre-secondary: #3b8cc4;
+  --genre-accent: #e5a849;
+  --genre-glow: rgba(44, 165, 126, 0.24);
+  --genre-hero-bg: linear-gradient(135deg, rgba(10, 34, 40, 0.92) 0%, rgba(15, 68, 62, 0.88) 52%, rgba(18, 56, 88, 0.9) 100%);
+  --genre-card-tint: rgba(44, 165, 126, 0.13);
+  --genre-particle-color: #c2f5e4;
+  --genre-atmosphere: radial-gradient(circle at 18% 20%, rgba(44, 165, 126, 0.17), transparent 52%),
+                      radial-gradient(circle at 85% 30%, rgba(59, 140, 196, 0.14), transparent 50%);
+}
+
+[data-genre-theme="mystery"] {
+  --genre-primary: #4b7bec;
+  --genre-secondary: #38a3c7;
+  --genre-accent: #d9b25f;
+  --genre-glow: rgba(75, 123, 236, 0.26);
+  --genre-hero-bg: linear-gradient(135deg, rgba(9, 16, 40, 0.94) 0%, rgba(18, 36, 77, 0.9) 52%, rgba(19, 58, 86, 0.92) 100%);
+  --genre-card-tint: rgba(75, 123, 236, 0.14);
+  --genre-particle-color: #bfdbfe;
+  --genre-atmosphere: radial-gradient(circle at 75% 15%, rgba(56, 163, 199, 0.18), transparent 48%),
+                      radial-gradient(circle at 20% 75%, rgba(75, 123, 236, 0.14), transparent 52%);
+}
+
+[data-genre-theme="sci-fi"] {
+  --genre-primary: #3b9cc2;
+  --genre-secondary: #6875e3;
+  --genre-accent: #7dd3fc;
+  --genre-glow: rgba(59, 156, 194, 0.25);
+  --genre-hero-bg: linear-gradient(135deg, rgba(9, 20, 44, 0.92) 0%, rgba(18, 42, 79, 0.88) 52%, rgba(40, 38, 98, 0.9) 100%);
+  --genre-card-tint: rgba(59, 156, 194, 0.13);
+  --genre-particle-color: #bae6fd;
+  --genre-atmosphere: radial-gradient(circle at 25% 20%, rgba(59, 156, 194, 0.17), transparent 50%),
+                      radial-gradient(circle at 80% 75%, rgba(104, 117, 227, 0.16), transparent 55%);
+}
+
+/* Reader surface modes — calm, high-contrast reading sheets above galaxy background */
+.reader-shell[data-paper="light"] {
+  --paper-bg: transparent;
+  --paper-surface: rgba(252, 250, 246, 0.97);
+  --paper-text: #1f2333;
+  --paper-muted: #5a6078;
+  --sv-text: #1f2333;
+  --sv-muted: #5a6078;
+  --sv-surface: rgba(255, 255, 255, 0.94);
+  --sv-surface-2: rgba(238, 240, 250, 0.94);
+  --sv-border: rgba(30, 38, 82, 0.16);
+}
+
+.reader-shell[data-paper="sepia"] {
+  --paper-bg: transparent;
+  --paper-surface: rgba(246, 238, 220, 0.97);
+  --paper-text: #342819;
+  --paper-muted: #6f5b42;
+  --sv-text: #342819;
+  --sv-muted: #6f5b42;
+  --sv-surface: rgba(250, 243, 228, 0.96);
+  --sv-surface-2: rgba(237, 224, 198, 0.95);
+  --sv-border: rgba(88, 66, 36, 0.18);
+}
+
+.reader-shell[data-paper="dark"] {
+  --paper-bg: transparent;
+  --paper-surface: rgba(15, 20, 40, 0.92);
+  --paper-text: #e7ecf9;
+  --paper-muted: #9aa7ca;
+  --sv-text: #e7ecf9;
+  --sv-muted: #9aa7ca;
+  --sv-surface: rgba(16, 22, 46, 0.9);
+  --sv-surface-2: rgba(25, 33, 66, 0.9);
+  --sv-border: rgba(165, 182, 245, 0.18);
+}
+
+/* Subtle genre-specific ambient overlay */
+.genre-fog-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: var(--genre-atmosphere);
+  transition: background 0.6s ease, opacity 0.6s ease;
+}
+
+[data-genre-theme="horror"] .genre-fog-layer {
+  animation: svFogDrift 18s ease-in-out infinite alternate;
+}
+
+@keyframes svFogDrift {
+  0% { opacity: 0.72; transform: scale(1) translateY(0); }
+  100% { opacity: 1; transform: scale(1.04) translateY(-8px); }
+}
+
+[data-genre-theme="mystery"] .reader-shell::before {
+  content: "";
+  position: fixed;
+  inset-block-start: -15%;
+  inset-inline-start: 50%;
+  inline-size: 65vw;
+  block-size: 55vh;
+  transform: translateX(-50%);
+  background: radial-gradient(ellipse, rgba(96, 165, 250, 0.08), transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+}

@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% block title %}{{ story.title }} — Chapter {{ chapter.chapter_number }} — StoryVerse{% endblock %}
+
+{% block content %}
+<div id="sv-reader-shell" class="reader-shell" data-paper="dark">
+  <div class="reader-toolbar">
+    <div class="container" style="display:flex; flex-wrap:wrap; gap:0.75rem; align-items:center; justify-content:space-between;">
+      <div style="display:flex; align-items:center; gap:0.65rem; flex-wrap:wrap;">
+        <a href="{{ url_for('pages.story_detail', story_id=story.id) }}" class="btn btn-ghost btn-sm">← Story</a>
+        <strong>{{ story.title }}</strong>
+        <span class="badge">{{ story.genre_name }}</span>
+      </div>
+
+      <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
+        <label class="sr-only" for="sv-chapter-select">Chapter</label>
+        <select id="sv-chapter-select" class="sv-select" style="inline-size:auto; padding:0.35rem 0.65rem;" onchange="if(this.value) window.location.href=this.value;">
+          {% for ch in chapters %}
+            <option value="{{ url_for('pages.read_chapter', story_id=story.id, chapter_id=ch.id) }}" {% if ch.id == chapter.id %}selected{% endif %}>
+              Ch {{ ch.chapter_number }}: {{ ch.title }}
+            </option>
+          {% endfor %}
+        </select>
+
+        <button type="button" id="sv-font-dec" class="btn btn-ghost btn-sm" aria-label="Decrease font size">A-</button>
+        <button type="button" id="sv-font-inc" class="btn btn-ghost btn-sm" aria-label="Increase font size">A+</button>
+        <button type="button" data-paper-btn="light" class="btn btn-ghost btn-sm">Light</button>
+        <button type="button" data-paper-btn="sepia" class="btn btn-ghost btn-sm">Sepia</button>
+        <button type="button" data-paper-btn="dark" class="btn btn-ghost btn-sm">Dark</button>
+        <button type="button" id="sv-bookmark-chapter-btn" class="btn btn-secondary btn-sm">
+          {% if is_chapter_bookmarked %}Chapter Bookmarked{% else %}Bookmark Chapter{% endif %}
+        </button>
+        <button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('sv-ai-fab').click()">Ask Companion</button>
+        <span id="sv-reader-progress-label" style="font-size:0.82rem; color:var(--paper-muted);">0% read</span>
+      </div>
+    </div>
+    <!-- AI Story Voice Reader Toolbar (below existing Reader controls, above story content) -->
+    <div class="container">
+      <section id="sv-voice-reader-bar" class="sv-voice-bar" aria-label="AI Story Voice Reader">
+        <span class="sv-voice-title">🎧 Voice Reader</span>
+        <div class="sv-voice-controls">
+          <button type="button" id="sv-vr-play" class="btn btn-primary btn-sm">Play</button>
+          <button type="button" id="sv-vr-pause" class="btn btn-ghost btn-sm" disabled>Pause</button>
+          <button type="button" id="sv-vr-resume" class="btn btn-ghost btn-sm" hidden>Resume</button>
+          <button type="button" id="sv-vr-stop" class="btn btn-ghost btn-sm" disabled>Stop</button>
+          <button type="button" id="sv-vr-restart" class="btn btn-ghost btn-sm" title="Start from paragraph 1">Restart</button>
+
+          <label class="sr-only" for="sv-vr-speed">Reading speed</label>
+          <select id="sv-vr-speed" class="sv-select sv-vr-select" aria-label="Reading speed">
+            <option value="0.85">0.85x</option>
+            <option value="1" selected>1.0x</option>
+            <option value="1.15">1.15x</option>
+            <option value="1.35">1.35x</option>
+            <option value="1.6">1.6x</option>
+          </select>
+
+          <label class="sr-only" for="sv-vr-voice">Voice</label>
+          <select id="sv-vr-voice" class="sv-select sv-vr-select sv-vr-voice-select" aria-label="Voice selection">
+            <option value="">Default Browser Voice</option>
+          </select>
+        </div>
+
+        <div class="sv-voice-meta">
+          <span id="sv-vr-waveform" class="sv-waveform" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+          <span id="sv-vr-status" class="sv-voice-status">Ready (Browser Speech)</span>
+        </div>
+      </section>
+    </div>
+
+    <div class="reader-progress-track" style="margin-block-start:0.55rem;">
+      <div id="sv-reader-progress-fill" class="reader-progress-fill"></div>
+    </div>
+  </div>
+
+  <div class="container" style="max-inline-size:880px; padding-block:1rem 3rem;">
+    <article class="reader-article">
+      <header style="margin-block-end:1.75rem; text-align:center;">
+        <span class="badge">Chapter {{ chapter.chapter_number }} of {{ chapters|length }}</span>
+        <h1 class="reader-chapter-title">{{ chapter.title }}</h1>
+        <small style="color:var(--paper-muted); font-size:var(--text-meta);">{{ story.author_name }} • {{ chapter.word_count }} words</small>
+      </header>
+
+      <div id="sv-reader-prose" class="reader-prose">
+        {% for para in chapter.content.split('\n\n') %}
+          {% if para.strip() %}
+            <p>{{ para.strip() }}</p>
+          {% endif %}
+        {% endfor %}
+      </div>
+
+      <nav aria-label="Chapter navigation" style="display:flex; justify-content:space-between; gap:1rem; margin-block-start:2.5rem; padding-block-start:1.5rem; border-block-start:1px solid var(--sv-border);">
+        {% if prev_chapter %}
+          <a href="{{ url_for('pages.read_chapter', story_id=story.id, chapter_id=prev_chapter.id) }}" class="btn btn-secondary">← Ch {{ prev_chapter.chapter_number }}: {{ prev_chapter.title }}</a>
+        {% else %}
+          <span></span>
+        {% endif %}
+
+        {% if next_chapter %}
+          <a href="{{ url_for('pages.read_chapter', story_id=story.id, chapter_id=next_chapter.id) }}" class="btn btn-primary">Next: Ch {{ next_chapter.chapter_number }} →</a>
+        {% else %}
+          <a href="{{ url_for('pages.story_detail', story_id=story.id) }}" class="btn btn-secondary">Back to Story Details</a>
+        {% endif %}
+      </nav>
+    </article>
+
+    <!-- Chapter Comments -->
+    <section class="sv-panel" style="margin-block-start:1.5rem;">
+      <h2 style="font-size:1.3rem; margin-block-end:0.85rem;">Chapter Discussion ({{ comments|length }})</h2>
+      {% if current_user %}
+        <form id="sv-chapter-comment-form" style="display:flex; gap:0.65rem; flex-wrap:wrap; margin-block-end:1rem;">
+          <input name="content" class="sv-input" style="flex:1 1 260px;" placeholder="Share your reaction to this chapter..." required>
+          <button type="submit" class="btn btn-primary btn-sm">Comment</button>
+        </form>
+      {% endif %}
+      <div style="display:grid; gap:0.7rem;">
+        {% for c in comments %}
+          <div style="padding:0.75rem; border-radius:var(--radius-sm); background:var(--sv-bg); border:1px solid var(--sv-border);">
+            <strong>{{ c.username }}</strong>
+            <p style="margin:0.25rem 0 0;">{{ c.content }}</p>
+          </div>
+        {% else %}
+          <p style="color:var(--sv-muted); margin:0;">No comments on this chapter yet.</p>
+        {% endfor %}
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script type="module" src="{{ url_for('static', filename='js/reader.js') }}"></script>
+{% endblock %}

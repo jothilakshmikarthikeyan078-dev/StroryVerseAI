@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-label="Fantasy celestial spire cover illustration">
+  <defs>
+    <linearGradient id="bgF" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#170d3b"/>
+      <stop offset="55%" stop-color="#4c1d95"/>
+      <stop offset="100%" stop-color="#0e7490"/>
+    </linearGradient>
+    <radialGradient id="moonF" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fef08a" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#bgF)"/>
+  <circle cx="590" cy="145" r="130" fill="url(#moonF)"/>
+  <circle cx="590" cy="145" r="56" fill="#fef3c7"/>
+  <path d="M0 390 Q180 315 360 365 T800 340 L800 500 L0 500 Z" fill="#12092c" opacity="0.85"/>
+  <path d="M350 370 L395 160 L440 370 Z" fill="#2e1065"/>
+  <path d="M385 170 L395 120 L405 170 Z" fill="#fde047"/>
+  <circle cx="140" cy="95" r="3" fill="#fde68a"/>
+  <circle cx="240" cy="140" r="2.5" fill="#e0f2fe"/>
+  <circle cx="480" cy="70" r="3.5" fill="#fde68a"/>
+  <circle cx="690" cy="95" r="2.5" fill="#c4b5fd"/>
+  <circle cx="185" cy="215" r="2" fill="#ffffff"/>
+</svg>

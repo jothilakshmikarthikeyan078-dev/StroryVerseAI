@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% from "partials/story_card.html" import render_story_card %}
+
+{% block title %}Profile &amp; Library — StoryVerse{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-block:2rem;">
+  <section class="sv-panel" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:1.5rem;">
+    <div>
+      <div style="display:flex; align-items:center; gap:1rem; margin-block-end:1rem;">
+        <div class="author-avatar" style="inline-size:4rem; block-size:4rem; font-size:1.35rem;">{{ current_user.username[:2]|upper }}</div>
+        <div>
+          <h1 style="font-size:var(--text-section-heading); font-weight:600;">{{ current_user.username }}</h1>
+          <div style="color:var(--sv-muted); font-size:var(--text-meta);">{{ current_user.email }} • <span class="badge">{{ current_user.role|capitalize }}</span></div>
+        </div>
+      </div>
+      <p>{{ current_user.bio or "Storyteller and explorer on StoryVerse." }}</p>
+    </div>
+
+    <form action="{{ url_for('user.update_preferences_form') }}" method="post">
+      <h3>Reading &amp; Onboarding Preferences</h3>
+      <div class="sv-form-group">
+        <label for="pref-bio">Bio</label>
+        <input id="pref-bio" name="bio" class="sv-input" value="{{ current_user.bio or '' }}">
+      </div>
+      <div class="sv-form-group">
+        <label for="pref-lang">Preferred Language</label>
+        <select id="pref-lang" name="preferred_language" class="sv-select">
+          {% for lang in ['English', 'Tamil', 'Hindi', 'Malayalam', 'Spanish'] %}
+            <option value="{{ lang }}" {% if prefs.preferred_language == lang %}selected{% endif %}>{{ lang }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="sv-form-group">
+        <label>Favourite Genres</label>
+        <div style="display:flex; flex-wrap:wrap; gap:0.5rem;">
+          {% for g in genres %}
+            <label style="display:inline-flex; align-items:center; gap:0.3rem;">
+              <input type="checkbox" name="favorite_genres" value="{{ g.name }}" {% if g.name in prefs.favorite_genres_list %}checked{% endif %}> {{ g.name }}
+            </label>
+          {% endfor %}
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary btn-sm">Save Preferences</button>
+    </form>
+  </section>
+
+  <!-- Favourite Stories (Rated 4+ Stars) -->
+  <section class="sv-section">
+    <h2 class="sv-section-title" style="margin-block-end:1rem;">Favourite Stories ({{ favorite_stories|length }})</h2>
+    {% if favorite_stories %}
+      <div class="sv-grid-cards">
+        {% for item in favorite_stories %}
+          {{ render_story_card(item) }}
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="sv-panel" style="color:var(--sv-muted);">Stories you rate 4 stars or higher appear in your Favourites.</div>
+    {% endif %}
+  </section>
+
+  <!-- Bookmarks -->
+  <section class="sv-section">
+    <h2 class="sv-section-title" style="margin-block-end:1rem;">Bookmarks ({{ bookmarks|length }})</h2>
+    {% if bookmarks %}
+      <div class="sv-grid-cards">
+        {% for item in bookmarks %}
+          {{ render_story_card(item) }}
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="sv-panel" style="color:var(--sv-muted);">No bookmarked stories yet.</div>
+    {% endif %}
+  </section>
+
+  <!-- Reading History -->
+  <section class="sv-section">
+    <h2 class="sv-section-title" style="margin-block-end:1rem;">Reading History</h2>
+    {% if history %}
+      <div class="sv-grid-cards">
+        {% for h in history %}
+          <article class="sv-panel">
+            <strong>{{ h.story_title }}</strong>
+            <div style="color:var(--sv-muted); font-size:0.88rem; margin-block:0.35rem;">Ch {{ h.chapter_number }}: {{ h.chapter_title }} ({{ h.progress_percent }}%)</div>
+            <a href="{{ url_for('pages.read_chapter', story_id=h.story_id, chapter_id=h.chapter_id) }}" class="btn btn-secondary btn-sm">Continue</a>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="sv-panel" style="color:var(--sv-muted);">Your reading history will appear here once you open a chapter.</div>
+    {% endif %}
+  </section>
+
+  <!-- Published & Favourite Stories -->
+  <section class="sv-section">
+    <h2 class="sv-section-title" style="margin-block-end:1rem;">My Published Stories ({{ published_stories|length }})</h2>
+    {% if published_stories %}
+      <div class="sv-grid-cards">
+        {% for item in published_stories %}
+          {{ render_story_card(item) }}
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="sv-panel" style="color:var(--sv-muted);">No published stories yet. Visit <a href="{{ url_for('pages.writer_dashboard') }}" style="text-decoration:underline;">Writer Studio</a> to create one.</div>
+    {% endif %}
+  </section>
+
+  <!-- Followed Authors -->
+  <section class="sv-section">
+    <h2 class="sv-section-title" style="margin-block-end:1rem;">Followed Authors ({{ followed_authors|length }})</h2>
+    <div class="sv-grid-cards">
+      {% for author in followed_authors %}
+        <a href="{{ url_for('pages.discover', author=author.username) }}" class="author-pill-card">
+          <div class="author-avatar">{{ author.username[:2]|upper }}</div>
+          <div>
+            <strong>{{ author.username }}</strong>
+            <div style="font-size:0.84rem; color:var(--sv-muted);">{{ author.bio or "StoryVerse Author" }}</div>
+          </div>
+        </a>
+      {% else %}
+        <div class="sv-panel" style="color:var(--sv-muted);">Follow authors from any story page to track their releases.</div>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+{% endblock %}

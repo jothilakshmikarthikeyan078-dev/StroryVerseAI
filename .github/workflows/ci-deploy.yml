@@ -1,0 +1,64 @@
+name: StoryVerse CI & Production Deploy
+
+on:
+  push:
+    branches: [production, main]
+  pull_request:
+    branches: [production, main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
+          MYSQL_DATABASE: storyverse_ai_test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Set up Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run VoiceEngine JS unit tests & template validation
+        run: |
+          node tests/test_voice_engine.mjs
+          python -c "from jinja2 import Environment, FileSystemLoader; env = Environment(loader=FileSystemLoader('templates')); [env.parse(open('templates/' + f, encoding='utf-8').read()) for f in ['base.html','index.html','discover.html','auth.html','story_detail.html','reader.html','writer.html','profile.html','admin.html','partials/story_card.html']]"
+
+      - name: Run StoryVerse integration test suite
+        env:
+          MYSQL_HOST: 127.0.0.1
+          MYSQL_PORT: "3306"
+          MYSQL_USER: root
+          MYSQL_PASSWORD: ""
+          MYSQL_DB: storyverse_ai_test
+          FLASK_SECRET_KEY: ci-test-secret-key
+        run: python -m unittest discover -s tests -v
+
+  deploy-production:
+    needs: verify
+    if: github.event_name == 'push' && github.ref == 'refs/heads/production' && secrets.RENDER_DEPLOY_HOOK_URL != ''
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Render Production Deploy
+        run: curl -fsSL -X POST "${{ secrets.RENDER_DEPLOY_HOOK_URL }}"

@@ -3,21 +3,32 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
-from urllib.parse import unquote, urlparse
+from urllib.parse import parse_qs, unquote, urlparse
 from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / ".env")
 
 
-def _parse_mysql_url(raw_url: str) -> dict[str, str | int]:
+def _parse_mysql_url(raw_url: str) -> dict[str, str | int | bool | None]:
     parsed = urlparse(raw_url)
+    query = {k.lower(): v[-1].strip().lower() for k, v in parse_qs(parsed.query).items() if v}
+    ssl_flag: bool | None = None
+    ssl_mode = query.get("ssl-mode") or query.get("ssl_mode") or query.get("sslmode") or ""
+    if ssl_mode in {"required", "require", "verify_ca", "verify-ca", "verify_identity", "verify-full", "true", "1"}:
+        ssl_flag = True
+    elif ssl_mode in {"disabled", "disable", "false", "0"}:
+        ssl_flag = False
+    elif "ssl" in query:
+        ssl_flag = query["ssl"] in {"true", "1", "yes", "required"}
+
     return {
         "host": parsed.hostname or "127.0.0.1",
         "port": parsed.port or 3306,
         "user": unquote(parsed.username or "root"),
         "password": unquote(parsed.password or ""),
         "db": (parsed.path or "/storyverse_ai").lstrip("/") or "storyverse_ai",
+        "ssl": ssl_flag,
     }
 
 
@@ -59,8 +70,15 @@ class Config:
         if _URL_CFG
         else (os.getenv("MYSQL_DB") or os.getenv("MYSQLDATABASE") or "storyverse_ai")
     )
-    MYSQL_SSL: bool = os.getenv("MYSQL_SSL", "false").lower() == "true"
+    _ENV_MYSQL_SSL: str = os.getenv("MYSQL_SSL", "").strip().lower()
+    MYSQL_SSL: bool = (
+        (_ENV_MYSQL_SSL == "true")
+        if _ENV_MYSQL_SSL
+        else bool(_URL_CFG.get("ssl")) if _URL_CFG.get("ssl") is not None else False
+    )
     MYSQL_SSL_CA: str = os.getenv("MYSQL_SSL_CA", "").strip()
+    MYSQL_SSL_CA_PEM: str = os.getenv("MYSQL_SSL_CA_PEM", "").strip()
+    MYSQL_CONNECT_TIMEOUT: int = int(os.getenv("MYSQL_CONNECT_TIMEOUT", "15"))
 
     GEMINI_API_KEY: str = os.getenv("GEMINI_API_KEY", "").strip()
     GEMINI_MODEL: str = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
